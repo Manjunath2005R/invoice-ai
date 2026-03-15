@@ -42,12 +42,13 @@ async def scan_invoice(files: list[UploadFile] = File(...)):
     for page_file in temp_paths:
         result = ocr.predict(page_file)
         for res in result:
-            if hasattr(res, 'rec_texts'):
-                for text, score in zip(res.rec_texts, res.rec_scores):
+            try:
+                texts = res['rec_texts']
+                scores = res['rec_scores']
+                for text, score in zip(texts, scores):
                     all_text.append({"text": text, "confidence": round(score, 3)})
-            elif isinstance(res, dict) and 'rec_texts' in res:
-                for text, score in zip(res['rec_texts'], res['rec_scores']):
-                    all_text.append({"text": text, "confidence": round(score, 3)})
+            except (KeyError, TypeError):
+                pass
     
     # Clean up temp files
     for p in temp_paths:

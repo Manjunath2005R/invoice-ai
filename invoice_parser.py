@@ -62,10 +62,13 @@ def parse_invoice_ocr(ocr_results):
     for i, t in enumerate(texts):
         t_upper = t.upper()
 
-        if "LASER" in t_upper and "ENGINEERING" in t_upper:
+        if "LASER" in t_upper and ("ENGINEERING" in t_upper or "ENGIN" in t_upper):
+            invoice["supplier"]["name"] = t
+        
+        if "MULTITECH" in t_upper or "MULTTECH" in t_upper or "MULTECH" in t_upper:
             invoice["supplier"]["name"] = t
 
-        gstin_match = re.search(r'\b(\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z\d]{2})\b', t)
+        gstin_match = re.search(r'(\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z\d]{2})', t)
         if gstin_match:
             gstin = gstin_match.group(1)
             if not invoice["supplier"].get("gstin"):
