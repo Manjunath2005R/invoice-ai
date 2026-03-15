@@ -24,6 +24,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from quotation_api import router as quotation_router
+app.include_router(quotation_router)
+
 print("Loading OCR models...")
 ocr = PaddleOCR(lang='en', device="cpu")
 print("Models loaded. Server ready.")
